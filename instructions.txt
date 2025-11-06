@@ -1,0 +1,128 @@
+**Project Title:** AI-Powered Task Manager with WhatsApp-Style Interface Chat bot name must be “Tracy”
+
+**Overview:**
+Create a Next.js web application that functions as an intelligent task management system with a conversational WhatsApp-like interface. The app uses Google's Gemini AI API to understand natural language task requests and organizes them in Supabase, with Google Calendar integration for deadline syncing.
+
+**Core Features:**
+
+1. **Conversational Task Management:**
+    - Natural language input in English (e.g., "Create a task to finish the project report by Friday with high priority")
+    - AI asks clarifying questions to gather: task title, description, deadline, priority level, category/tags
+    - Users can review, update, or delete tasks through conversation
+    - AI summarizes tasks when requested (e.g., "Show my tasks for this week")
+2. **WhatsApp-Style UI:**
+    - Clean chat interface with message bubbles (user messages on right, AI responses on left)
+    - Input field at bottom with send button
+    - Scrollable message history
+    - Timestamps for each message
+    - Responsive mobile-first design
+    - Loading indicators when AI is processing
+    - Support for task cards within chat messages (showing task details in a structured format)
+3. **Technical Stack:**
+    - **Framework:** Next.js 14+ (App Router)
+    - **AI:** Google Gemini API for natural language understanding
+    - **Database:** Supabase for task storage and user authentication
+    - **Calendar:** Google Calendar API integration for syncing task deadlines
+    - **Styling:** Tailwind CSS for WhatsApp-inspired design
+    - **Deployment:** Netlify-ready configuration
+4. **Database Schema (Supabase):**
+
+   `tasks table:
+   - id (uuid, primary key)
+   - user_id (uuid, foreign key to auth.users)
+   - title (text)
+   - description (text)
+   - deadline (timestamp)
+   - priority (enum: low, medium, high)
+   - status (enum: pending, in_progress, completed)
+   - category (text, optional)
+   - google_calendar_event_id (text, optional)
+   - created_at (timestamp)
+   - updated_at (timestamp)
+   
+   conversations table (optional):
+   - id (uuid, primary key)
+   - user_id (uuid)
+   - message (text)
+   - sender (enum: user, ai)
+   - created_at (timestamp)`
+
+1. **System Prompts Configuration:**
+    - Create a separate `/config/ai-prompts.js` or `/config/ai-prompts.ts` file
+    - Export configurable prompts as constants:
+        - `SYSTEM_PROMPT`: Main AI personality and behavior
+        - `TASK_CREATION_PROMPT`: Instructions for extracting task details
+        - `TASK_REVIEW_PROMPT`: Instructions for summarizing tasks
+        - `CLARIFICATION_PROMPT`: Template for asking follow-up questions
+    - Include comments explaining each prompt's purpose
+    - Allow easy modification without touching core code
+2. **Google Calendar Integration:**
+    - OAuth 2.0 authentication for Google Calendar
+    - Automatically create calendar events when tasks with deadlines are added
+    - Sync task updates/deletions with corresponding calendar events
+    - Show calendar events in task summaries
+3. **Key User Flows:**
+    - **Creating a task:** User types request → AI identifies missing info → AI asks questions → Task saved to Supabase and Google Calendar
+    - **Viewing tasks:** User asks "What are my tasks?" → AI queries Supabase → Displays formatted list in chat
+    - **Updating tasks:** User says "Mark project report as complete" → AI finds task → Updates status
+    - **Authentication:** Simple email/password login via Supabase Auth
+4. **Deployment Requirements:**
+    - Environment variables configuration for Netlify (`.env.example` file)
+    - Netlify configuration file (`netlify.toml`)
+    - Serverless functions for API routes if needed
+    - Mobile-responsive (works on all screen sizes)
+    - PWA support for mobile installation (optional but recommended)
+5. **Documentation Needed:**
+    - README.md with:
+        - Setup instructions
+        - Environment variables list
+        - How to modify AI prompts
+        - Supabase setup guide
+        - Google Calendar API setup guide
+        - Netlify deployment steps
+    - Inline code comments for complex logic
+    - Example prompts file showing how to customize AI behavior
+6. **Nice-to-Have Features:**
+    - Task priority color coding
+    - Due date reminders
+    - Search through tasks via conversation
+    - Export tasks as a list
+    - Dark mode toggle
+    - Voice input support
+
+**Example Conversation Flow:**
+
+`User: "Create a task to prepare presentation by next Monday high priority"
+
+AI: "I'll help you create that task. I have:
+- Title: Prepare presentation
+- Deadline: Next Monday
+- Priority: High
+
+Could you provide a brief description of what the presentation is about?"
+
+User: "It's about Q4 sales results for the management team"
+
+AI: "Perfect! Task created and added to your calendar:
+✓ Prepare presentation
+📅 Due: Monday, Nov 11, 2024
+⚡ Priority: High
+📝 Description: Q4 sales results for management team"`
+
+**Design Reference:**
+
+- WhatsApp Web's chat interface (clean, minimal, familiar)
+- Message bubbles with subtle shadows
+- Green accent color for user messages (customizable)
+- Gray accent for AI messages
+- Bottom input bar that stays fixed
+
+---
+
+**Additional Notes:**
+
+- Ensure all API keys are stored in environment variables
+- Implement error handling for API failures
+- Add loading states for better UX
+- Make the system prompts file the single source of truth for AI behavior
+- Prioritize mobile usability since it will be hosted on Netlify for mobile access
